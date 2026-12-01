@@ -17,7 +17,7 @@ export const manifest = setupManifest({
   volumes: ['main'],
   images: {
     main: {
-      source: { dockerTag: 'louislam/uptime-kuma:2.5.12' },
+      source: { dockerTag: 'louislam/uptime-kuma:2.5.13' },
       arch: ['x86_64', 'aarch64'],
     },
   },
