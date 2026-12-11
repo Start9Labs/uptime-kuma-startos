@@ -43,7 +43,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
         imageId: 'main',
       },
       sdk.Mounts.of().mountVolume({
-        volumeId: 'main',
+        volume: sdk.volumes.main,
         subpath: null,
         mountpoint: '/app/data',
         readonly: false,
@@ -59,9 +59,10 @@ export const main = sdk.setupMain(async ({ effects }) => {
     },
     ready: {
       display: i18n('Web Interface'),
-      fn: () =>
+      fn: (signal) =>
         uiUrl
           ? sdk.healthCheck.checkWebUrl(effects, uiUrl, {
+              signal,
               successMessage: i18n('The web interface is ready'),
               errorMessage: i18n('The web interface is unreachable'),
             })
@@ -78,10 +79,10 @@ export const main = sdk.setupMain(async ({ effects }) => {
   return daemons.addHealthCheck('migration', {
     ready: {
       display: i18n('Database Migration'),
-      fn: async () => {
+      fn: async (signal) => {
         try {
           if (uiUrl) {
-            const res = await fetch(`${uiUrl}/api/entry-page`)
+            const res = await fetch(`${uiUrl}/api/entry-page`, { signal })
             if (res.ok) {
               rm(MIGRATION_MARKER, { force: true }).catch(console.error)
               return {
