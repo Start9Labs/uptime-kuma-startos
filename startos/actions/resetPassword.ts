@@ -26,7 +26,7 @@ export const resetPassword = sdk.Action.withoutInput(
       effects,
       { imageId: 'main' },
       sdk.Mounts.of().mountVolume({
-        volumeId: 'main',
+        volume: sdk.volumes.main,
         subpath: null,
         mountpoint: '/app/data',
         readonly: false,
