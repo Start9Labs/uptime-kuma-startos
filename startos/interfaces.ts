@@ -2,8 +2,6 @@ import { i18n } from './i18n'
 import { sdk } from './sdk'
 import { uiPort } from './utils'
 
-// Host id (the `sdk.MultiHost.of` group) vs. the interface id exported on it —
-// they differ here, so keep both for `sdk.host.getOwn` lookups.
 export const mainHostId = 'main'
 export const uiInterfaceId = 'ui'
 

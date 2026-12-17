@@ -126,11 +126,11 @@ One check always, and a second that appears only during a database migration.
 | `primary`   | "Web Interface"      | An HTTP request to its own bridge address | Always                         |
 | `migration` | "Database Migration" | `GET /api/entry-page` on the same address | A version-1 database was found |
 
-The web check reaches the service over the LXC bridge — its own address on the internal network — rather than through a name, so it does not depend on DNS or the Tor layer. Before that address resolves it reports `starting` rather than failing, so a service still being wired up does not look broken.
+Both checks dial `startos.internal` on the web binding's assigned plaintext port without using Tor. While that binding has no bridge address, the web check reports `starting` and the migration check, when present, stays `loading`.
 
-**The migration check is the one to pay attention to.** An install carrying a version-1 database is marked at update time, and Uptime Kuma then converts it on its first start. Before such an update downloads, the manifest's `preDownloadAlert` (installed version `<2.0.0:0`) asks the user to confirm and repeats the do-not-restart warning. That conversion can take a long time on a database with a lot of history, and the check reports `loading` with an explicit **do not restart** the whole time — restarting mid-conversion is what corrupts it. The check clears itself, and disappears for good, the moment the app answers.
+**The migration check is the one to pay attention to.** An install carrying a version-1 database is marked at update time, and Uptime Kuma then converts it on its first start. Before such an update downloads, the manifest's `preDownloadAlert` (installed version `<2.0.0:0`) asks the user to confirm and repeats the do-not-restart warning. That conversion can take a long time on a database with a lot of history, and the check reports `loading` with an explicit **do not restart** the whole time — restarting mid-conversion is what corrupts it. On a successful response from `/api/entry-page`, the check reports `success` and clears the marker. On subsequent starts the check is absent.
 
-A `primary` failure outside a migration is the app itself, and the service logs name the cause.
+For a `primary` failure, check the probe error in the service logs. The app can be running even if the bridge request fails.
 
 ## Backups and Restore
 
