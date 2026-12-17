@@ -1,31 +1,21 @@
 import { existsSync } from 'fs'
 import { rm, writeFile } from 'fs/promises'
 import { i18n } from './i18n'
-import { mainHostId, uiInterfaceId } from './interfaces'
+import { mainHostId } from './interfaces'
 import { sdk } from './sdk'
-import { MIGRATION_MARKER } from './utils'
+import { MIGRATION_MARKER, uiPort } from './utils'
 
 export const main = sdk.setupMain(async ({ effects }) => {
   console.info('Starting Uptime Kuma')
 
-  // The service's own LXC-bridge (lxcbr0) URL for its `ui` interface, e.g.
-  // `http://10.0.3.1:54269`. Replaces the retired `uptime-kuma.startos:<port>`
-  // DNS name for in-box self-checks, so they no longer resolve through (and
-  // depend on) the Tor/DNS layer. The map fn returns just the resolved URL, so
-  // `.const()` re-runs `main` only if that URL changes (binding removed/re-added)
-  // — the health checks just close over the resolved string.
-  const uiUrl = await sdk.host
-    .getOwn(effects, mainHostId, (host) => {
-      const iface = Object.values(host?.bindings ?? {})
-        .flatMap((b) => Object.values(b.interfaces))
-        .find((i) => i.id === uiInterfaceId)
-      return iface
-        ? iface.addressInfo
-            .filter({ kind: 'bridge', predicate: (h) => !h.ssl })
-            .format('urlstring')[0]
-        : undefined
+  const uiAddress = await sdk.host
+    .getBridgeAddress(effects, {
+      hostId: mainHostId,
+      internalPort: uiPort,
+      ssl: false,
     })
     .const()
+  const uiUrl = uiAddress === null ? null : `http://${uiAddress}`
 
   // The StartOS root CA, extracted from a generated fullchain
   // ([leaf, intermediate, root]). Subcontainers can't bind-mount host paths,
